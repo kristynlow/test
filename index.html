@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Company Information & Sponsorship Portal</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f6f7f9; padding:40px; }
+    .container { max-width:800px; margin:auto; background:#fff; padding:24px 32px; border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,.08);}    
+    h1 { font-size:22px; margin-bottom:12px; }
+    p { color:#555; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .full { grid-column:1/-1; }
+    label { font-size:13px; font-weight:bold; display:block; margin-bottom:6px; }
+    input, textarea, select { width:100%; padding:10px 12px; border-radius:8px; border:1px solid #ddd; font-size:14px; }
+    textarea { min-height:80px; }
+    button { margin-top:20px; padding:12px 20px; border-radius:10px; border:none; background:#2563eb; color:white; font-weight:bold; cursor:pointer; }
+    button:hover { background:#1e4fd8; }
+    .note { margin-top:12px; font-size:12px; color:#666; }
+    .success { margin-top:16px; color:green; font-weight:bold; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Company Information & School Fee Sponsorship</h1>
+    <p>Please complete the form below. Your data will be recorded for billing and e-invoicing.</p>
+
+    <form id="companyForm">
+      <div class="grid">
+        <div>
+          <label>Company Name</label>
+          <input type="text" name="companyName" required />
+        </div>
+        <div>
+          <label>Company Registration No.</label>
+          <input type="text" name="regNo" required />
+        </div>
+        <div>
+          <label>TIN Number</label>
+          <input type="text" name="tinNo" required />
+        </div>
+        <div>
+          <label>Contact Person</label>
+          <input type="text" name="contactPerson" />
+        </div>
+        <div>
+          <label>Email</label>
+          <input type="email" name="email" />
+        </div>
+        <div>
+          <label>Phone</label>
+          <input type="text" name="phone" />
+        </div>
+        <div class="full">
+          <label>Company Address</label>
+          <textarea name="address"></textarea>
+        </div>
+        <div>
+          <label>School Fee Sponsorship (%)</label>
+          <input type="number" name="sponsorshipPercent" min="0" max="100" required />
+        </div>
+        <div>
+          <label>Effective From</label>
+          <input type="date" name="effectiveDate" />
+        </div>
+      </div>
+
+      <button type="submit">Submit</button>
+      <div id="msg" class="success"></div>
+    </form>
+
+    <div class="note">
+      Admin can connect this form to Google Sheets or API endpoint.
+    </div>
+  </div>
+
+<script>
+// ====== CONFIG ======
+// Option A: Send to Google Sheets via Apps Script Webhook
+const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbz1lRSp0uYHNmYzsVKV8Tt6z8dSyaLKxKH2LEa7JZi17WqpChzbu22w83SSlGjIFdvMBw/exec"; // e.g. https://script.google.com/macros/s/.../exec
+
+// Option B: Send to your own API (uncomment if needed)
+// const API_URL = "https://yourdomain.com/api/company";
+
+const form = document.getElementById('companyForm');
+const msg = document.getElementById('msg');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(form).entries());
+
+  try {
+    const res = await fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+
+    if (!res.ok) throw new Error('Submission failed');
+    msg.textContent = "Submitted successfully!";
+    form.reset();
+  } catch (err) {
+    alert("Error submitting form. Please contact admin.");
+    console.error(err);
+  }
+});
+</script>
+</body>
+</html>
